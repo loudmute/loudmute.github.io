@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="概述 UGUI（Unity Graphical User Interface，Unity UI）是 Unity 官方提供的一套基于 GameObject 和 Component 架构的、用于构建游戏内用户界面（UI）的底层系统。 如上图所示，从层级上来看，UGUI自下而上可以分为三层：1）底层功能模块；2）UI元素；3）顶层管理核心。底层功能模块提供了UI系统所需要的功能组件，单个UI元素根据需要">
+<meta property="og:type" content="article">
+<meta property="og:title" content="UGUI的原理简记">
+<meta property="og:url" content="https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/index.html">
+<meta property="og:site_name" content="loudmute">
+<meta property="og:description" content="概述 UGUI（Unity Graphical User Interface，Unity UI）是 Unity 官方提供的一套基于 GameObject 和 Component 架构的、用于构建游戏内用户界面（UI）的底层系统。 如上图所示，从层级上来看，UGUI自下而上可以分为三层：1）底层功能模块；2）UI元素；3）顶层管理核心。底层功能模块提供了UI系统所需要的功能组件，单个UI元素根据需要">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8f954e262_1797164949.webp">
+<meta property="og:image" content="https://pic1.zhimg.com/v2-7dbc51caf6d46c6f561195da869046b6_1440w.jpg">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8fb4446b0_1797164980.webp">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8fc2a68a5_1797164994.png">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8fd5a3412_1797165013.webp">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8fe82992f_1797165032.png">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e8ffa5e80a_1797165050.png">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e900bf0076_1797165067.png">
+<meta property="og:image" content="https://img.cdn1.vip/i/6b1e901958870_1797165081.png">
+<meta property="article:published_time" content="2026-12-13T12:27:08.000Z">
+<meta property="article:modified_time" content="2026-12-13T12:32:03.552Z">
+<meta property="article:author" content="loudmute">
+<meta property="article:tag" content="Unity">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://img.cdn1.vip/i/6b1e8f954e262_1797164949.webp">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>UGUI的原理简记</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a href="/categories/">分类</a></li><!--
+     --><!--
+       --><li><a href="/tags/">标签</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/11/25/261125-%E5%85%B3%E4%BA%8EAI%E7%9A%84%E4%BA%86%E8%A7%A3%E5%92%8C%E4%BD%BF%E7%94%A8/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&text=UGUI的原理简记"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&is_video=false&description=UGUI的原理简记"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=UGUI的原理简记&body=Check out this article: https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&name=UGUI的原理简记&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&t=UGUI的原理简记"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-number">1.</span> <span class="toc-text">概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B"><span class="toc-number">2.</span> <span class="toc-text">核心流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%95%E5%B1%82%E5%8A%9F%E8%83%BD%E6%A8%A1%E5%9D%97"><span class="toc-number">3.</span> <span class="toc-text">底层功能模块</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A8%A1%E5%9D%97"><span class="toc-number">3.1.</span> <span class="toc-text">输入模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%84%E7%BA%BF%E6%A3%80%E6%B5%8B%E6%A8%A1%E5%9D%97"><span class="toc-number">3.2.</span> <span class="toc-text">射线检测模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%A4%E4%BA%92%E6%A8%A1%E5%9D%97"><span class="toc-number">3.3.</span> <span class="toc-text">交互模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%E6%A8%A1%E5%9D%97"><span class="toc-number">3.4.</span> <span class="toc-text">布局模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BE%E5%BD%A2%E6%A8%A1%E5%9D%97"><span class="toc-number">3.5.</span> <span class="toc-text">图形模块</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B6%E5%B1%82%E6%A0%B8%E5%BF%83"><span class="toc-number">4.</span> <span class="toc-text">顶层核心</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#EventSystem"><span class="toc-number">4.1.</span> <span class="toc-text">EventSystem</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CanvasUpdateRegistry"><span class="toc-number">4.2.</span> <span class="toc-text">CanvasUpdateRegistry</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Canvas"><span class="toc-number">4.3.</span> <span class="toc-text">Canvas</span></a></li></ol></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        UGUI的原理简记
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">loudmute</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-13T12:27:08.000Z" class="dt-published" itemprop="datePublished">2026-12-13</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/%E6%B8%B8%E6%88%8F%E5%BC%80%E5%8F%91/">游戏开发</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/Unity/" rel="tag">Unity</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <h2 id="概述"><a href="#概述" class="headerlink" title="概述"></a>概述</h2><p><img src="https://img.cdn1.vip/i/6b1e8f954e262_1797164949.webp" alt="无标题-2026-08-27-1756.png · 92"></p>
+<p>UGUI（Unity Graphical User Interface，Unity UI）是 Unity 官方提供的一套基于 GameObject 和 Component 架构的、用于构建游戏内用户界面（UI）的底层系统。</p>
+<p>如上图所示，从层级上来看，UGUI自下而上可以分为三层：1）底层功能模块；2）UI元素；3）顶层管理核心。底层功能模块提供了UI系统所需要的功能组件，单个UI元素根据需要挂载功能组件，顶层核心则统一负责管理调度多个UI元素的流程。</p>
+<blockquote>
+<p>UI元素（UI Element）：挂载了RectTransform组件的GameObject</p>
+</blockquote>
+<h2 id="核心流程"><a href="#核心流程" class="headerlink" title="核心流程"></a>核心流程</h2><p>UGUI顶层的三个核心透过一个个UI元素，组织调度了底层的五个功能模块，形成了UGUI的核心流程，一个“<strong>交互-&gt;更新-&gt;渲染</strong>”的循环：</p>
+<ol>
+<li><p>交互阶段：EventSystem在Update中<strong>处理输入</strong>，并通过<strong>射线检测</strong>，找到需要<strong>交互</strong>的UI触发事件。这个阶段由EventSystem负责，调用功能模块中的输入、射线检测、交互。</p>
+</li>
+<li><p>更新阶段：每一帧，发生变化的UI会被打上<strong>脏标记</strong>，进入CanvasUpdateRegistry的队列中。在<strong>每一帧的末尾</strong>，CanvasUpdateRegistry会<strong>统一处理</strong>脏标记的UI，先执行<strong>Layout布局计算</strong>，再执行<strong>Graphic网格重建</strong>。（重建的单位是Canvas，当一个Canvas上有任何一个UI元素变化，整个Canvas都会更新）。这个阶段由CanvasUpdateRegistry负责，调用功能模块的布局、图形。</p>
+</li>
+<li><p>渲染阶段：上个阶段更新的数据经由CanvasRender交给Canvas。Canvas在底层（C++）进行<strong>合批</strong>，将相同材质和图集的网格合并，最终以较少的DrallCall提交给GPU渲染。这个阶段由Canvas负责，图形功能模块生成的数据经由CanvasRender交给Canvas。</p>
+</li>
+</ol>
+<p>因此，我们在优化UI性能时，使用动静分离避免在更新阶段不必要的更新，使用打图集的手段减少合批的次数。</p>
+<blockquote>
+<p>CanvasRender：<code>CanvasRenderer</code> 是 Unity 底层（C++层）自动附加在每一个可见 UI 元素上的网格数据容器，不能手动添加。接收 C# 逻辑层 <code>Graphic</code>（如 <code>Image</code>、<code>Text</code>）计算生成的网格数据（顶点、UV、材质），将这份数据打包提交给父级的 <code>Canvas</code>，让 <code>Canvas</code> 去进行统一的合批（Batching）。</p>
+</blockquote>
+<figure class="highlight tex"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br></pre></td><td class="code"><pre><span class="line">Unity主循环</span><br><span class="line">├─ EventSystem.Update()                          <span class="params">#</span> 交互事件处理入口</span><br><span class="line">│   ├─ StandaloneInputModule.Process()          // 输入模块（阶段1）</span><br><span class="line">│   │   ├─ ProcessMouseEvent()                  → 生成PointerEventData</span><br><span class="line">│   │   │   ├─ GetMousePointerEventData()       // 获取鼠标状态</span><br><span class="line">│   │   │   └─ ExecuteEvents.Execute()          // 触发事件回调</span><br><span class="line">│   │   │</span><br><span class="line">│   │   └─ ProcessTouchEvent()                  → 处理触摸输入</span><br><span class="line">│   │       ├─ GetTouchPointerEventData()       // 转换触摸数据</span><br><span class="line">│   │       └─ ProcessMove/Press/Drag()         // 处理触摸阶段</span><br><span class="line">│   │</span><br><span class="line">│   └─ GraphicRaycaster.Raycast()               // 射线检测</span><br><span class="line">│       ├─ 遍历所有raycastTarget=true的UI元素</span><br><span class="line">│       └─ 返回按depth排序的命中列表</span><br><span class="line">│</span><br><span class="line">├─ CanvasUpdateRegistry.BeginFrame()            <span class="params">#</span> 更新调度入口</span><br><span class="line">│   ├─ PerformUpdate()                          // 关键更新入口（阶段2-3）</span><br><span class="line">│   │   ├─ 布局阶段（阶段2）</span><br><span class="line">│   │   │   ├─ LayoutRebuilder.Rebuild()        </span><br><span class="line">│   │   │   │   ├─ CalculateLayoutInput()       // 水平/垂直计算</span><br><span class="line">│   │   │   │   │   ├─ minWidth/preferredWidth计算</span><br><span class="line">│   │   │   │   │   └─ 子元素间距处理</span><br><span class="line">│   │   │   │   │</span><br><span class="line">│   │   │   │   └─ SetLayout()                  // 应用布局</span><br><span class="line">│   │   │   │       ├─ SetChildAlongAxis()      // 定位子元素</span><br><span class="line">│   │   │   │       └─ 处理Padding/Spacing</span><br><span class="line">│   │   │   │</span><br><span class="line">│   │   │   └─ ContentSizeFitter.OnRectTransformDimensionsChange()</span><br><span class="line">│   │   │       └─ 自适应尺寸调整</span><br><span class="line">│   │   │</span><br><span class="line">│   │   ├─ 图形阶段（阶段3）</span><br><span class="line">│   │   │   ├─ Graphic.Rebuild()               </span><br><span class="line">│   │   │   │   ├─ OnPopulateMesh()             // 生成顶点数据</span><br><span class="line">│   │   │   │   │   ├─ Text生成文字网格</span><br><span class="line">│   │   │   │   │   └─ Image生成UV坐标</span><br><span class="line">│   │   │   │   │</span><br><span class="line">│   │   │   │   └─ UpdateGeometry()             // 提交GPU</span><br><span class="line">│   │   │   │       ├─ canvasRenderer.SetMesh()</span><br><span class="line">│   │   │   │       └─ 材质/纹理绑定</span><br><span class="line">│   │   │   │</span><br><span class="line">│   │   │   └─ MaskableGraphic.UpdateMaterial() // 遮罩处理</span><br><span class="line">│   │   │       └─ 处理Stencil缓冲</span><br><span class="line">│   │   │</span><br><span class="line">│   │   └─ 脏数据清理</span><br><span class="line">│   │       ├─ 清空布局重建队列</span><br><span class="line">│   │       └─ 清空图形重建队列</span><br><span class="line">│   │</span><br><span class="line">│   └─ Canvas.SendWillRenderCanvases()          // 预渲染回调</span><br><span class="line">│</span><br><span class="line">└─ Rendering管线                                <span class="params">#</span> 最终输出（阶段4）</span><br><span class="line">    ├─ CanvasRenderer.OnRender()                // 合批绘制</span><br><span class="line">    │   ├─ 动态合批处理</span><br><span class="line">    │   │   ├─ 合并相同材质的UI元素</span><br><span class="line">    │   │   └─ 生成最优DrawCall</span><br><span class="line">    │   │</span><br><span class="line">    │   └─ 提交GPU指令</span><br><span class="line">    │       ├─ 设置渲染状态</span><br><span class="line">    │       └─ 调用GL/DirectX API</span><br><span class="line">    │</span><br><span class="line">    └─ 根据RenderMode处理输出</span><br><span class="line">        ├─ ScreenSpace-Overlay → 直接绘制到屏幕</span><br><span class="line">        ├─ ScreenSpace-Camera → 通过指定相机渲染</span><br><span class="line">        └─ WorldSpace → 3D空间渲染</span><br></pre></td></tr></table></figure>
+
+<h2 id="底层功能模块"><a href="#底层功能模块" class="headerlink" title="底层功能模块"></a>底层功能模块</h2><p><img src="https://pic1.zhimg.com/v2-7dbc51caf6d46c6f561195da869046b6_1440w.jpg" alt="img"></p>
+<p>UGUI有5个底层功能模块：1）输入模块（InputMode）2）射线检测模块（RayCaster）3）交互模块（Selectable）4）布局模块（Layout）5）图形模块（Graphic）。它们是Unity官方提供的底层功能组件，各自负责专一的功能，开发者需要什么样的功能，就选择对应的功能组件挂载到GameObject上。五个模块的类继承图如上所示。</p>
+<h3 id="输入模块"><a href="#输入模块" class="headerlink" title="输入模块"></a>输入模块</h3><p><img src="https://img.cdn1.vip/i/6b1e8fb4446b0_1797164980.webp" alt="image-20261213195454238.png · 38"></p>
+<ul>
+<li><p>核心类：<code>BaseInputModel</code></p>
+</li>
+<li><p>作用：**接收物理输入。**将玩家的鼠标点击、键盘输入、手机触屏等物理信号，转化为UGUI的逻辑事件。</p>
+</li>
+<li><p>挂载位置：场景中的EventSystem物体上-&gt;Standalon Input Module组件。</p>
+</li>
+<li><p>注意：如果项目升级到了 Unity 新输入系统（Input System），这个模块会被替换为 <code>InputSystemUIInputModule</code>。</p>
+</li>
+</ul>
+<h3 id="射线检测模块"><a href="#射线检测模块" class="headerlink" title="射线检测模块"></a>射线检测模块</h3><p><img src="https://img.cdn1.vip/i/6b1e8fc2a68a5_1797164994.png" alt="image-20261213195654365.png · 25"></p>
+<ul>
+<li><p>核心类：<code>BaseRayCaster</code></p>
+</li>
+<li><p>作用：**找出点中了谁。**它不负责发射物理射线，而是基于 2D 几何计算，判断鼠标的屏幕坐标是否落在了 UI 元素的 <code>RectTransform</code> 矩形框内。</p>
+</li>
+<li><p>挂载位置：场景中的Canvas物体上-&gt;Graphic RayCaster组件</p>
+</li>
+<li><p>注意：如果 UI 元素不需要点击，一定要关掉它的 <code>Raycast Target</code>。否则每一次点击，射线检测模块都要对它做一次数学计算，极其浪费 CPU。</p>
+</li>
+</ul>
+<h3 id="交互模块"><a href="#交互模块" class="headerlink" title="交互模块"></a>交互模块</h3><p><img src="https://img.cdn1.vip/i/6b1e8fd5a3412_1797165013.webp" alt="image-20261213200227349.png · 41"></p>
+<ul>
+<li>核心类：<code>Selectable</code>（子类有 <code>Button</code>、<code>Toggle</code>、<code>Slider</code>、<code>Scrollbar</code>）</li>
+<li>作用：**处理交互逻辑。**它管理 UI 元素的四种视觉状态（正常、悬停、按下、禁用），并对外抛出交互事件（如 <code>OnClick</code>）。</li>
+<li>挂载位置：场景中需要交互的UI元素物体上-&gt;比如一个常见的Button组件</li>
+<li>注意：<code>Button</code> 本质上是继承自 <code>Selectable</code> 的，它自身不含渲染逻辑，纯靠视觉状态切换（颜色&#x2F;图片替换）来给玩家反馈。</li>
+</ul>
+<h3 id="布局模块"><a href="#布局模块" class="headerlink" title="布局模块"></a>布局模块</h3><p><img src="https://img.cdn1.vip/i/6b1e8fe82992f_1797165032.png" alt="image-20261213200806068.png · 27"></p>
+<ul>
+<li>核心类：<code>LayoutGroup</code>（子类有 <code>HorizontalLayoutGroup</code>、<code>VerticalLayoutGroup</code>、<code>GridLayoutGroup</code>）、<code>ContentSizeFitter</code> 等</li>
+<li>作用：：<strong>自动排版</strong>。根据子元素的大小和间距，自动计算并设置子元素的 <code>RectTransform</code> 位置和大小，实现自适应布局。</li>
+<li>挂载位置：场景中需要对子物体排版的UI元素物体上</li>
+<li>注意：极度消耗 CPU。布局模块的嵌套（比如 Layout 套 Layout）会导致复杂的递归计算，一旦触发重建，耗时会非常高。所以能用手动锚点（Anchor）固定的，尽量不用 Layout Group。</li>
+</ul>
+<h3 id="图形模块"><a href="#图形模块" class="headerlink" title="图形模块"></a>图形模块</h3><p><img src="https://img.cdn1.vip/i/6b1e8ffa5e80a_1797165050.png" alt="image-20261213201136041.png · 28"></p>
+<ul>
+<li>核心类：<code>Graphic</code>（子类有 <code>Image</code>、<code>Text</code>、<code>RawImage</code>）</li>
+<li>作用：<strong>生成可渲染的网格（Mesh）</strong>。它将二维的数据（如一张图片的像素、一段文字的笔画），通过 <code>OnPopulateMesh</code> 方法，转化成由三角形组成的顶点数组、UV 坐标，最终交给底层的 <code>CanvasRenderer</code> 去渲染。</li>
+<li>挂载位置：场景中所有需要显示在屏幕上的 UI 元素上。</li>
+<li>注意：它是 UGUI 网格重建（Rebuild）的核心参与者。如果在代码里修改了 <code>Text.text</code>，它就会把自身标记为脏数据，等待更新阶段重新生成网格。</li>
+</ul>
+<h2 id="顶层核心"><a href="#顶层核心" class="headerlink" title="顶层核心"></a>顶层核心</h2><h3 id="EventSystem"><a href="#EventSystem" class="headerlink" title="EventSystem"></a>EventSystem</h3><p><img src="https://img.cdn1.vip/i/6b1e900bf0076_1797165067.png" alt="image-20261213202313597.png · 20"></p>
+<ul>
+<li><strong>核心职责</strong>：管理所有 UI 的交互事件（点击、拖拽、滑动等）。</li>
+<li><strong>底层机制</strong>：<ol>
+<li><strong>输入转换</strong>：底层的 <code>BaseInputModule</code>（如旧版的 <code>StandaloneInputModule</code> 或新版的 <code>InputSystemUIInputModule</code>）监听玩家的鼠标&#x2F;键盘&#x2F;触摸输入，将其封装为逻辑事件（如 <code>PointerEventData</code>）。    </li>
+<li><strong>射线检测</strong>：调用挂在 Canvas 上的 <code>GraphicRaycaster</code>，计算屏幕坐标是否命中了 UI 元素的 <code>RectTransform</code>。</li>
+<li><strong>事件派发</strong>：找到最上层被点击的 UI 后，EventSystem 会将事件派发给该 UI 上实现了特定接口的组件（如 <code>IPointerClickHandler</code>）。</li>
+</ol>
+</li>
+<li><strong>范围</strong>：一个场景中通常只需要一个 <code>EventSystem</code></li>
+</ul>
+<h3 id="CanvasUpdateRegistry"><a href="#CanvasUpdateRegistry" class="headerlink" title="CanvasUpdateRegistry"></a>CanvasUpdateRegistry</h3><ul>
+<li><strong>核心职责</strong>：负责统筹调度 UI 的<strong>布局（Layout）<strong>和</strong>网格重建（Graphic Rebuild）</strong>。</li>
+<li><strong>底层机制</strong>：<ol>
+<li><strong>脏标记（Dirty）管理</strong>：当 UI 元素的属性发生变化（如文本改变、宽高改变），该元素会被标记为“脏”，并加入重建队列（Layout 队列或 Graphic 队列）。</li>
+<li><strong>延迟批量处理</strong>：它监听 <code>Canvas.willRenderCanvases</code> 事件。在<strong>当前帧即将渲染前</strong>，才统一处理这些队列，避免同一帧内多次修改引发重复计算。</li>
+<li><strong>严格的优先级</strong>：执行重建时，它<strong>必须先重建布局（Layout），再重建图形（Graphic）</strong>。因为图形网格的顶点位置，依赖于布局计算出的最终大小和位置。</li>
+</ol>
+</li>
+<li>**范围：**本质上是一个 C# 静态类（Static Class），全局不分场景</li>
+</ul>
+<h3 id="Canvas"><a href="#Canvas" class="headerlink" title="Canvas"></a>Canvas</h3><p><img src="https://img.cdn1.vip/i/6b1e901958870_1797165081.png" alt="image-20261213202334409.png · 22"></p>
+<ul>
+<li><strong>核心职责</strong>：UI 元素的物理画板，负责生成最终的渲染指令并提交给 GPU。</li>
+<li><strong>底层机制</strong>：<ol>
+<li><strong>渲染模式控制</strong>：通过 <code>Render Mode</code> 决定 UI 是直接覆盖在屏幕最上层（Overlay），还是作为 3D 世界中的物体（World Space）。</li>
+<li><strong>合批（Batching）</strong>：当子 UI 元素的网格准备完毕后，Canvas 会收集所有 <code>CanvasRenderer</code> 的数据，在底层（C++层）按照<strong>深度（Depth）<strong>和</strong>材质&#x2F;贴图</strong>进行合批，生成最少的 Draw Call。</li>
+<li><strong>数据提交</strong>：将合并后的网格（Mesh）和材质信息提交给 GPU 进行真正的绘制。</li>
+</ol>
+</li>
+<li>**范围：**自身及其所有子节点，一个场景里可以有多个Canvas</li>
+</ul>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a href="/about/">关于</a></li>
+        
+          <li><a href="/archives/">文章</a></li>
+        
+          <li><a href="/categories/">分类</a></li>
+        
+          <li><a href="/tags/">标签</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A6%82%E8%BF%B0"><span class="toc-number">1.</span> <span class="toc-text">概述</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E6%B5%81%E7%A8%8B"><span class="toc-number">2.</span> <span class="toc-text">核心流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%BA%95%E5%B1%82%E5%8A%9F%E8%83%BD%E6%A8%A1%E5%9D%97"><span class="toc-number">3.</span> <span class="toc-text">底层功能模块</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E8%BE%93%E5%85%A5%E6%A8%A1%E5%9D%97"><span class="toc-number">3.1.</span> <span class="toc-text">输入模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B0%84%E7%BA%BF%E6%A3%80%E6%B5%8B%E6%A8%A1%E5%9D%97"><span class="toc-number">3.2.</span> <span class="toc-text">射线检测模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%A4%E4%BA%92%E6%A8%A1%E5%9D%97"><span class="toc-number">3.3.</span> <span class="toc-text">交互模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B8%83%E5%B1%80%E6%A8%A1%E5%9D%97"><span class="toc-number">3.4.</span> <span class="toc-text">布局模块</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%BE%E5%BD%A2%E6%A8%A1%E5%9D%97"><span class="toc-number">3.5.</span> <span class="toc-text">图形模块</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A1%B6%E5%B1%82%E6%A0%B8%E5%BF%83"><span class="toc-number">4.</span> <span class="toc-text">顶层核心</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#EventSystem"><span class="toc-number">4.1.</span> <span class="toc-text">EventSystem</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#CanvasUpdateRegistry"><span class="toc-number">4.2.</span> <span class="toc-text">CanvasUpdateRegistry</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#Canvas"><span class="toc-number">4.3.</span> <span class="toc-text">Canvas</span></a></li></ol></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&text=UGUI的原理简记"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&is_video=false&description=UGUI的原理简记"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=UGUI的原理简记&body=Check out this article: https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&title=UGUI的原理简记"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&name=UGUI的原理简记&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://loudmute.github.io/2026/12/13/261213-UGUI%E7%9A%84%E5%8E%9F%E7%90%86%E7%AE%80%E8%AE%B0/&t=UGUI的原理简记"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    loudmute
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a href="/about/">关于</a></li><!--
+     --><!--
+       --><li><a href="/archives/">文章</a></li><!--
+     --><!--
+       --><li><a href="/categories/">分类</a></li><!--
+     --><!--
+       --><li><a href="/tags/">标签</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
